@@ -18,6 +18,13 @@ struct CarScreen: View {
                     content(metrics)
                         .frame(maxWidth: .infinity, maxHeight: .infinity)
                 }
+                // Held to the screen. Search's keys don't scroll, and on a
+                // short screen they made this taller than the screen, which
+                // pushed the player (laid over it from the foot) down: off
+                // centre, its timeline and Fit below the edge. Search stays
+                // laid out under a film chosen from it, so only there.
+                .frame(width: geometry.size.width, height: geometry.size.height, alignment: .top)
+                .clipped()
                 if let playing = model.playing, !model.showsPlayer {
                     CarMiniPlayer(model: model, playing: playing)
                         .padding(.bottom, 6)
