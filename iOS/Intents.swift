@@ -9,13 +9,14 @@ import UIKit
 
 /// Why a request couldn't be done, as Siri says it.
 enum IntentProblem: Error, CustomLocalizedStringResourceConvertible {
-    case signedOut, nothingToPlay, noMusic
+    case signedOut, nothingToPlay, noMusic, unreachable
 
     var localizedStringResource: LocalizedStringResource {
         switch self {
         case .signedOut: "Open JellyGoose and sign in first."
         case .nothingToPlay: "There's nothing to carry on with."
         case .noMusic: "There's no music on your server."
+        case .unreachable: "JellyGoose couldn't reach your server."
         }
     }
 }
@@ -24,6 +25,22 @@ enum IntentSession {
     static func client() throws -> MediaBrowserClient {
         guard let client = SharedSession.current()?.client else { throw IntentProblem.signedOut }
         return client
+    }
+
+    /// Asks the server, with whatever goes wrong told as one of ours. What
+    /// a query or a request throws is sent back to the system, and
+    /// URLSession's own errors carry the network path, which can't be sent:
+    /// the system stopped the app over it, a moment after every launch with
+    /// the server out of reach (when it asks for the suggestions below).
+    static func asking<T>(_ work: (MediaBrowserClient) async throws -> T) async throws -> T {
+        let client = try client()
+        do {
+            return try await work(client)
+        } catch let problem as IntentProblem {
+            throw problem
+        } catch {
+            throw IntentProblem.unreachable
+        }
     }
 
     /// Hands the app something to open or play, as a link from the shelf
@@ -62,11 +79,12 @@ struct VideoEntity: AppEntity {
 
 struct VideoQuery: EntityStringQuery {
     func entities(for identifiers: [String]) async throws -> [VideoEntity] {
-        try await IntentSession.client().items(ids: identifiers).map(VideoEntity.init)
+        try await IntentSession.asking { try await $0.items(ids: identifiers) }.map(VideoEntity.init)
     }
 
     func entities(matching string: String) async throws -> [VideoEntity] {
-        try await IntentSession.client().search(string).filter { $0.isMovie || $0.isSeries }.prefix(12).map(VideoEntity.init)
+        try await IntentSession.asking { try await $0.search(string) }
+            .filter { $0.isMovie || $0.isSeries }.prefix(12).map(VideoEntity.init)
     }
 
     /// What's being watched: what Siri offers first, and the titles the
@@ -141,16 +159,18 @@ struct MusicEntity: AppEntity {
 
 struct MusicQuery: EntityStringQuery {
     func entities(for identifiers: [String]) async throws -> [MusicEntity] {
-        try await IntentSession.client().items(ids: identifiers).map(MusicEntity.init)
+        try await IntentSession.asking { try await $0.items(ids: identifiers) }.map(MusicEntity.init)
     }
 
     func entities(matching string: String) async throws -> [MusicEntity] {
-        let found = try await IntentSession.client().searchMusic(string)
+        let found = try await IntentSession.asking { try await $0.searchMusic(string) }
         return (found.artists.prefix(4) + found.albums.prefix(6) + found.songs.prefix(4)).map(MusicEntity.init)
     }
 
+    /// Out of reach, none: as with the films, a suggestion never fails.
     func suggestedEntities() async throws -> [MusicEntity] {
-        try await IntentSession.client().recentlyPlayedAlbums(limit: 10).map(MusicEntity.init)
+        let client = try IntentSession.client()
+        return ((try? await client.recentlyPlayedAlbums(limit: 10)) ?? []).map(MusicEntity.init)
     }
 }
 
@@ -170,7 +190,7 @@ struct PlayMusicIntent: AudioPlaybackIntent {
     @MainActor
     func perform() async throws -> some IntentResult {
         let client = try IntentSession.client()
-        let item = try await client.item(id: music.id)
+        let item = try await IntentSession.asking { try await $0.item(id: music.id) }
         MusicPlayer.shared.play(source: item.isSong ? item.album : item.displayTitle, shuffled: shuffle, client: client,
                                 songs: MusicMenu.songs(of: item, client: client))
         return .result()
@@ -185,7 +205,7 @@ struct ShuffleMusicIntent: AudioPlaybackIntent {
     @MainActor
     func perform() async throws -> some IntentResult {
         let client = try IntentSession.client()
-        let libraries = try await client.userViews().filter(\.holdsMusic)
+        let libraries = try await IntentSession.asking { try await $0.userViews() }.filter(\.holdsMusic)
         guard !libraries.isEmpty else { throw IntentProblem.noMusic }
         let share = max(300 / libraries.count, 50)
         MusicPlayer.shared.play(source: String(localized: "Shuffle All", comment: "Plays a whole music library in no order"),
