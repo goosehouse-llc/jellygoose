@@ -25079,6 +25079,60 @@
         }
       }
     },
+    "JellyGoose couldn't reach your server." : {
+      "comment" : "Siri: a request made while the server is out of reach",
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "JellyGoose konnte deinen Server nicht erreichen."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "JellyGoose no pudo conectar con tu servidor."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "JellyGoose n’a pas pu joindre votre serveur."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "JellyGoose non è riuscito a raggiungere il tuo server."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "JellyGooseはサーバーに接続できませんでした。"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "JellyGoose kon je server niet bereiken."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "O JellyGoose não conseguiu acessar seu servidor."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "JellyGoose 无法连接到你的服务器。"
+          }
+        }
+      }
+    },
     "JellyGoose follows whoever is chosen on the Apple TV, each with their own sign-in, Continue Watching and settings." : {
       "comment" : "What's New: the app follows whoever is chosen as the Apple TV's user",
       "extractionState" : "manual",
