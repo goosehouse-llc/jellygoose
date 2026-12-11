@@ -25,3 +25,11 @@ On App Store Connect: asset library image `ac800019-62f9-826f-8009-066214e6cc65`
 (3840 x 1646 header spec), placed as the product page header on the Apple TV's
 1.8 and the iPhone and iPad's 1.8 (en-US), in place of the headers copied from
 1.7.1, which stay on the live versions. It goes to review with each version.
+
+## Holiday header (December 2026)
+
+`header-play-santa-3840x1646.png` is `header-play-3840x1646.png` with a
+Santa hat on the goose (`header-play-santa.html`). Same pipeline: snap at
+2400 CSS px wide (2x), `sips -z 1646 3840`, then written again without the
+alpha channel. The everyday header stays `header-play-3840x1646.png`; put it
+back after the holidays.
