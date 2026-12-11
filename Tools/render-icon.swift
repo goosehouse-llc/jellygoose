@@ -1,5 +1,5 @@
 // Usage (from the project root):
-//   swift Tools/render-icon.swift GooseTV/Assets.xcassets GooseTV/Resources/Fonts
+//   swift Tools/render-icon.swift GooseTV/Assets.xcassets GooseTV/Resources/Fonts [iOS/Assets.xcassets]
 // Renders every JellyGoose app icon: the default "Movie Night" set (brand assets
 // plus Top Shelf banners) and the alternates the user can pick in Settings, each
 // a layered image stack. All geometry is in the mockup's 400x240 unit space.
@@ -100,8 +100,9 @@ func drawScreenAndBeam(_ ctx: CGContext) {
     ctx.restoreGState()
 }
 
-/// Goose head and neck (the "Shorter" position), outer edge lit by the screen.
-func drawGoose(_ ctx: CGContext) {
+/// Goose head and neck (the "Shorter" position), outer edge lit by the screen. `compactHat`
+/// is for the square icon, cut close to the goose: the hat tips less and its point is shorter.
+func drawGoose(_ ctx: CGContext, compactHat: Bool = false) {
     ctx.saveGState()
     ctx.translateBy(x: 18, y: 8); ctx.scaleBy(x: 0.82, y: 0.82)
     let neck = CGMutablePath()
@@ -124,9 +125,52 @@ func drawGoose(_ ctx: CGContext) {
         ctx.drawLinearGradient(rim, start: CGPoint(x: box.maxX, y: box.minY), end: CGPoint(x: box.minX, y: box.maxY), options: [])
         ctx.restoreGState()
     }
+    // The hat's lit edge goes under the goose too, so the band's lower edge sits on the head.
+    santaHat(ctx, rimOnly: true, compact: compactHat)
     // Fill pass on top hides the inner half of every stroke, leaving only the outer edge lit.
     ctx.setFillColor(rgb(0x15102A))
     for shape in shapes { ctx.addPath(shape); ctx.fillPath() }
+    santaHat(ctx, rimOnly: false, compact: compactHat)
+    ctx.restoreGState()
+}
+
+/// For the holidays: a Santa hat on the goose, in the goose's own units, tipped back off
+/// the head with its point and pompom falling behind. Lit from the screen on the right
+/// like the goose, its rim light fading away from the screen.
+/// (The App Store's AppStore/header/movie-night/header-play-santa.html draws the same.)
+func santaHat(_ ctx: CGContext, rimOnly: Bool, compact: Bool = false) {
+    ctx.saveGState()
+    ctx.translateBy(x: 116, y: 120); ctx.rotate(by: (compact ? -6 : -14) * .pi / 180); ctx.translateBy(x: -116, y: -120)
+    let tip = CGPoint(x: compact ? 91 : 87, y: 82)
+    let cap = CGMutablePath()
+    cap.move(to: CGPoint(x: 99, y: 103))
+    cap.addCurve(to: CGPoint(x: 107, y: 73), control1: CGPoint(x: 99, y: 88), control2: CGPoint(x: 102, y: 79))
+    cap.addCurve(to: tip, control1: CGPoint(x: 101, y: 72), control2: CGPoint(x: tip.x + 6, y: 75))
+    cap.addCurve(to: CGPoint(x: 118, y: 59), control1: CGPoint(x: tip.x + 3, y: 67), control2: CGPoint(x: 104, y: 57))
+    cap.addCurve(to: CGPoint(x: 134, y: 103), control1: CGPoint(x: 129, y: 63), control2: CGPoint(x: 134, y: 84))
+    cap.closeSubpath()
+    let band = roundRect(94, 97, 44, 11, 5.5)
+    let pompom = CGPath(ellipseIn: CGRect(x: tip.x - 7.5, y: tip.y - 4.5, width: 13, height: 13), transform: nil)
+    if rimOnly {
+        let rim = gradient([(0, rgb(0xC9B0FF)), (0.6, rgb(0x5B8BFF, 0.5)), (1, rgb(0x5B8BFF, 0))])
+        for shape in [cap, band, pompom] {
+            ctx.saveGState()
+            ctx.addPath(shape); ctx.setLineWidth(6); ctx.setLineJoin(.round)
+            ctx.replacePathWithStrokedPath(); ctx.clip()
+            ctx.drawLinearGradient(rim, start: CGPoint(x: 140, y: 60), end: CGPoint(x: 88, y: 100), options: [])
+            ctx.restoreGState()
+        }
+    } else {
+        let red = gradient([(0, rgb(0xF0506A)), (0.45, rgb(0xC42540)), (1, rgb(0x6A1230))])
+        let fur = gradient([(0, rgb(0xFFFFFF)), (0.5, rgb(0xDCD6F2)), (1, rgb(0x8A83AD))])
+        for (shape, fill) in [(cap, red), (band, fur), (pompom, fur)] {
+            let box = shape.boundingBoxOfPath
+            ctx.saveGState()
+            ctx.addPath(shape); ctx.clip()
+            ctx.drawLinearGradient(fill, start: CGPoint(x: box.maxX, y: box.minY), end: CGPoint(x: box.minX, y: box.maxY), options: [])
+            ctx.restoreGState()
+        }
+    }
     ctx.restoreGState()
 }
 
@@ -679,3 +723,30 @@ topShelf(px: 1920, 720, "\(brand)/Top Shelf Image.imageset/top-shelf.png")
 topShelf(px: 3840, 1440, "\(brand)/Top Shelf Image.imageset/top-shelf@2x.png")
 topShelf(px: 2320, 720, "\(brand)/Top Shelf Image Wide.imageset/top-shelf-wide.png")
 topShelf(px: 4640, 1440, "\(brand)/Top Shelf Image Wide.imageset/top-shelf-wide@2x.png")
+
+// MARK: - The iPhone and iPad's Movie Night icon
+//
+// The iOS icons are squares cut from the TV artwork: x 80...320 of the 400 x 240 scene, drawn
+// at 480 px and enlarged to 1024, which is how the shipped ones were made. Only Movie Night is
+// drawn here (for its hat, which tips less in a square cut this close to the goose); the other
+// alternates are as they were first squared. Given the iOS asset catalog as a third argument,
+// this writes its MovieNight.appiconset.
+
+if args.count > 3 {
+    let (ctx, s, _) = canvas(px: 480, 480)
+    let left: CGFloat = 80
+    ctx.translateBy(x: -left, y: 0)
+    drawRoom(ctx, width: 400)
+    drawScreenHalo(ctx, pxPerUnit: s, transform: CGAffineTransform(translationX: -left, y: 0))
+    drawScreenAndBeam(ctx); drawGoose(ctx, compactHat: true); drawCouch(ctx)
+    // Opaque, as an iOS icon must be.
+    let icon = CGContext(data: nil, width: 1024, height: 1024, bitsPerComponent: 8, bytesPerRow: 0, space: space,
+                         bitmapInfo: CGImageAlphaInfo.noneSkipLast.rawValue)!
+    icon.interpolationQuality = .high
+    icon.draw(ctx.makeImage()!, in: CGRect(x: 0, y: 0, width: 1024, height: 1024))
+    let url = URL(fileURLWithPath: args[3]).appendingPathComponent("MovieNight.appiconset/icon-1024.png")
+    let dest = CGImageDestinationCreateWithURL(url as CFURL, UTType.png.identifier as CFString, 1, nil)!
+    CGImageDestinationAddImage(dest, icon.makeImage()!, nil)
+    CGImageDestinationFinalize(dest)
+    print("wrote \(url.path) 1024x1024")
+}
