@@ -694,10 +694,57 @@ struct HomeLayoutSettingsView: View {
                 .accessibilityElement(children: .contain)
                 .accessibilityIdentifier("home-row-" + row.id)
             }
+            if !app.libraries.isEmpty { menuLibraries }
         }
         // The first row can't go up: come in on the arrow that does something.
         .defaultFocus($arrow, ids.first.map { "down-" + $0 })
         .task { await app.loadLibraries() }
+    }
+
+    /// The menu's libraries, a switch each: apart from Home's rows, so that
+    /// a library can be left out of the menu and kept on Home, or the reverse.
+    @ViewBuilder
+    private var menuLibraries: some View {
+        VStack(alignment: .leading, spacing: 6) {
+            Text("Libraries in the menu", comment: "Settings, Home Screen: heading over a switch for each library, whether the menu lists it")
+                .font(.app(21, .semibold))
+            Text(Self.menuNote)
+                .font(.app(15))
+                .foregroundStyle(Theme.textSecondary)
+        }
+        .padding(.top, 16)
+        ForEach(app.libraries) { library in
+            let shown = !app.menuHiddenLibraries.contains(library.id)
+            HStack(spacing: 14) {
+                Label {
+                    Text(library.displayTitle).lineLimit(1)
+                } icon: {
+                    Image(systemName: library.librarySymbol)
+                }
+                .font(.app(21, .semibold))
+                .opacity(shown ? 1 : 0.5)
+                Spacer(minLength: 8)
+                OnOffPills(value: shown) { app.setInMenu(library.id, shown: $0) }
+            }
+            .padding(.vertical, narrow ? 8 : 14)   // room for the focused pill's lift
+            .padding(.horizontal, 24)
+            .padding(.vertical, narrow ? 8 : 2)
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .background(Color.white.opacity(0.06), in: RoundedRectangle(cornerRadius: 14))
+            .tvFocusSection()
+            .accessibilityElement(children: .contain)
+            .accessibilityIdentifier("menu-library-" + library.id)
+        }
+    }
+
+    private static var menuNote: String {
+        #if os(tvOS)
+        String(localized: "Which libraries the menu lists. A library switched off stays on the server and in Search; its rows on Home have their own switches, above.",
+               comment: "Settings, Home Screen, on the Apple TV: what the menu's library switches do")
+        #else
+        String(localized: "Which libraries the menu lists. A library switched off stays on the server, in Search and on the Libraries page; its rows on Home have their own switches, above.",
+               comment: "Settings, Home Screen: what the menu's library switches do")
+        #endif
     }
 
     /// Up or down one place among the rows as they stand, which becomes the

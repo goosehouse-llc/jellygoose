@@ -73,6 +73,7 @@ final class SettingsSync: ObservableObject {
     private static let accountPrefixes = [
         "goosetv.pins.", "goosetv.menuOrder.", "goosetv.libraryOrder.",
         "goosetv.libraryFilters.", "goosetv.hiddenNextUp.", "goosetv.tabBar.",
+        "goosetv.menuHidden.",
     ]
 
     static func shares(_ key: String) -> Bool {

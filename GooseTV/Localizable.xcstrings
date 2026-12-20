@@ -18180,6 +18180,59 @@
         }
       }
     },
+    "Libraries in the menu" : {
+      "comment" : "Settings, Home Screen: heading over a switch for each library, whether the menu lists it",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mediatheken im Menü"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bibliotecas en el menú"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bibliothèques dans le menu"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Librerie nel menu"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "メニューに表示するライブラリ"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bibliotheken in het menu"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bibliotecas no menu"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "在菜单中显示的资料库"
+          }
+        }
+      }
+    },
     "Low (480p)" : {
       "comment" : "Download quality",
       "extractionState" : "manual",
@@ -19631,6 +19684,59 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "顶部栏中的录像"
+          }
+        }
+      }
+    },
+    "Rows and the menu" : {
+      "comment" : "Settings tile subtitle: the Home Screen page arranges Home's rows and picks the libraries the menu lists",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Reihen und Menü"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Filas y menú"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Rangées et menu"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Righe e menu"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "列とメニュー"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Rijen en menu"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Fileiras e menu"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "各行与菜单"
           }
         }
       }
@@ -41780,60 +41886,6 @@
         }
       }
     },
-    "Rows and their order" : {
-      "comment" : "Settings tile subtitle: the Home Screen page arranges Home's rows",
-      "extractionState" : "manual",
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Reihen und ihre Reihenfolge"
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Filas y su orden"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Rangées et leur ordre"
-          }
-        },
-        "it" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Righe e loro ordine"
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "列とその並び順"
-          }
-        },
-        "nl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Rijen en hun volgorde"
-          }
-        },
-        "pt-BR" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Fileiras e sua ordem"
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "各行及其顺序"
-          }
-        }
-      }
-    },
     "Runtime" : {
       "comment" : "Sort order: by length",
       "localizations" : {
@@ -55108,6 +55160,112 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "服务器标记了录像中的广告时，会显示在时间轴上，按一下即可跳过每段广告。"
+          }
+        }
+      }
+    },
+    "Which libraries the menu lists. A library switched off stays on the server and in Search; its rows on Home have their own switches, above." : {
+      "comment" : "Settings, Home Screen, on the Apple TV: what the menu's library switches do",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Welche Mediatheken das Menü zeigt. Eine ausgeschaltete Mediathek bleibt auf dem Server und in der Suche; für ihre Reihen auf der Startseite gibt es oben eigene Schalter."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Qué bibliotecas muestra el menú. Una biblioteca desactivada sigue en el servidor y en Buscar; sus filas en Inicio tienen sus propios interruptores, arriba."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Les bibliothèques que le menu affiche. Une bibliothèque désactivée reste sur le serveur et dans Rechercher ; ses rangées sur l’accueil ont leurs propres réglages, plus haut."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Quali librerie mostra il menu. Una libreria disattivata resta sul server e in Cerca; le sue righe nella Home hanno interruttori propri, qui sopra."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "メニューに表示するライブラリを選びます。オフにしたライブラリもサーバーと検索には残ります。ホームの列は上の項目で個別に設定できます。"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Welke bibliotheken het menu toont. Een uitgezette bibliotheek blijft op de server en in Zoek; voor de rijen ervan op Home zijn er hierboven aparte schakelaars."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Quais bibliotecas o menu mostra. Uma biblioteca desativada continua no servidor e em Buscar; as fileiras dela no Início têm seus próprios botões, acima."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "选择菜单中显示的资料库。关闭的资料库仍保留在服务器上，也仍可在搜索中找到；它在主页上的各行可在上方单独设置。"
+          }
+        }
+      }
+    },
+    "Which libraries the menu lists. A library switched off stays on the server, in Search and on the Libraries page; its rows on Home have their own switches, above." : {
+      "comment" : "Settings, Home Screen: what the menu's library switches do",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Welche Mediatheken das Menü zeigt. Eine ausgeschaltete Mediathek bleibt auf dem Server, in der Suche und auf der Seite „Mediatheken“; für ihre Reihen auf der Startseite gibt es oben eigene Schalter."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Qué bibliotecas muestra el menú. Una biblioteca desactivada sigue en el servidor, en Buscar y en la página Bibliotecas; sus filas en Inicio tienen sus propios interruptores, arriba."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Les bibliothèques que le menu affiche. Une bibliothèque désactivée reste sur le serveur, dans Rechercher et sur la page Bibliothèques ; ses rangées sur l’accueil ont leurs propres réglages, plus haut."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Quali librerie mostra il menu. Una libreria disattivata resta sul server, in Cerca e nella pagina Librerie; le sue righe nella Home hanno interruttori propri, qui sopra."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "メニューに表示するライブラリを選びます。オフにしたライブラリもサーバー、検索、「ライブラリ」ページには残ります。ホームの列は上の項目で個別に設定できます。"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Welke bibliotheken het menu toont. Een uitgezette bibliotheek blijft op de server, in Zoek en op de pagina Bibliotheken; voor de rijen ervan op Home zijn er hierboven aparte schakelaars."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Quais bibliotecas o menu mostra. Uma biblioteca desativada continua no servidor, em Buscar e na página Bibliotecas; as fileiras dela no Início têm seus próprios botões, acima."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "选择菜单中显示的资料库。关闭的资料库仍保留在服务器上，也仍可在搜索和“资料库”页面中找到；它在主页上的各行可在上方单独设置。"
           }
         }
       }
