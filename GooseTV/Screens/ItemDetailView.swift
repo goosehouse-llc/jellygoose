@@ -98,7 +98,7 @@ struct ItemDetailView: View {
     /// An episode for the row to put focus on, when picking ends from its bar.
     @State private var episodeFocusRequest: String?
 
-    enum HeaderControl: Hashable { case play, restart, watched, favorite, watchlist, trailer, next, shuffle }
+    enum HeaderControl: Hashable { case play, restart, watched, favorite, watchlist, trailer, next, shuffle, refresh }
     /// The episodes picked to mark together; nil when not picking.
     @State private var selection: Set<String>?
     /// Watched marks just sent, shown until the episodes reload.
@@ -107,6 +107,10 @@ struct ItemDetailView: View {
     /// Why a season's download from an episode's menu didn't start.
     @State private var downloadProblem: String?
     #endif
+    /// A refresh of the film's metadata asked of the server and not yet done.
+    @State private var refreshing = false
+    /// Why it couldn't be asked for.
+    @State private var refreshProblem: String?
 
     var body: some View {
         Group {
@@ -138,6 +142,9 @@ struct ItemDetailView: View {
         // The shelves at the foot of the page, apart: Play and focus don't
         // wait on them (similar titles are often the server's slowest answer).
         .task(id: itemId) { await loadShelves() }
+        // Whether the account runs the server, for Refresh: learnt with its
+        // preferences, which nothing may have asked for yet this launch.
+        .task { if app.preferences == nil { await app.loadPreferences() } }
         // The title's theme song while the page is up, and its trailer.
         .task(id: item?.id) {
             guard let item, let client = app.client else { return }
@@ -173,6 +180,7 @@ struct ItemDetailView: View {
         #if !os(tvOS)
         .alert(downloadProblem ?? "", isPresented: $downloadProblem.isPresent()) {}
         #endif
+        .alert(refreshProblem ?? "", isPresented: $refreshProblem.isPresent()) {}
     }
 
     /// The trailer: the one on the server, played here; else the one on
@@ -374,8 +382,10 @@ struct ItemDetailView: View {
                           toggleFavorite: { Task { await toggleFavorite(item) } },
                           toggleWatchlist: { Task { await toggleWatchlist(item) } },
                           shuffle: { Task { await shuffle(item) } },
-                          trailer: trailerAction(for: item))
-                .frame(maxWidth: stacked ? .infinity : Self.actionsWidth, alignment: .leading)
+                          trailer: trailerAction(for: item),
+                          refresh: refreshable(item) ? { replacing in Task { await refreshMetadata(of: item, replacing: replacing) } } : nil,
+                          refreshing: refreshing)
+                .frame(maxWidth: stacked ? .infinity : actionsWidth(for: item), alignment: .leading)
             infoColumn(for: item)
                 .frame(maxWidth: .infinity, alignment: .leading)
                 // One section, so right from Play gets in even though the
@@ -384,6 +394,16 @@ struct ItemDetailView: View {
         }
         // On a phone the picture shows above the opener rather than behind it.
         .frame(maxWidth: .infinity, minHeight: headerHeight(for: item), alignment: .bottomLeading)
+    }
+
+    /// The buttons' column, with room on the TV for Refresh as a sixth
+    /// button: five fill the usual column, and a sixth ran into the plot.
+    private func actionsWidth(for item: BaseItem) -> CGFloat {
+        #if os(tvOS)
+        refreshable(item) ? CGFloat(540).scaled : Self.actionsWidth
+        #else
+        Self.actionsWidth
+        #endif
     }
 
     /// How far down the opener reaches, its foot being where it ends. On the
@@ -556,6 +576,36 @@ struct ItemDetailView: View {
             // So the menu shows Watchlist only while there's something on it.
             app.userDataChanged(watchlist: true)
         } catch { watchlistOverride = !target }
+    }
+
+    /// A film's metadata can be looked up again from its page by the
+    /// server's administrators, who alone are allowed to.
+    private func refreshable(_ item: BaseItem) -> Bool {
+        app.isAdmin && item.isMovie
+    }
+
+    /// Has the server look the film up again, then reads the page again
+    /// once it has: the server does it in the background, and its tag for
+    /// the film moves when it's done (waited for a minute at most, and the
+    /// page read again anyway).
+    private func refreshMetadata(of item: BaseItem, replacing: Bool) async {
+        guard let client = app.client, !refreshing else { return }
+        refreshing = true
+        defer { refreshing = false }
+        let before = await client.etag(itemId: item.id)
+        do {
+            try await client.refreshItem(id: item.id, replacing: replacing)
+        } catch {
+            refreshProblem = String(localized: "Couldn't refresh the metadata: \(error.localizedDescription)",
+                                    comment: "Asking the server to look a film up again failed")
+            return
+        }
+        for _ in 0..<40 {
+            try? await Task.sleep(for: .seconds(1.5))
+            let now = await client.etag(itemId: item.id)
+            if let now, now != before { break }
+        }
+        reloadForChange()
     }
 
     private func toggleFavorite(_ item: BaseItem) async {
@@ -956,8 +1006,15 @@ private struct DetailActions: View {
     let shuffle: () -> Void
     /// Plays the trailer; nil where it has none.
     let trailer: (() -> Void)?
+    /// Has the server look the film up again, replacing what it has or only
+    /// filling in what's missing; nil where the account isn't allowed to.
+    var refresh: ((Bool) -> Void)? = nil
+    /// A refresh asked for and not yet done.
+    var refreshing = false
 
     @FocusState private var focus: Control?
+    /// Refresh's choice of how, while it's up.
+    @State private var askingRefresh = false
     /// Play ignores a press held long past a click.
     @State private var playPress = PressTimer()
     /// The list of TVs to play it on, while it's up.
@@ -1077,6 +1134,31 @@ private struct DetailActions: View {
                     .accessibilityLabel(item.isSeries ? String(localized: "Play \(playTarget.spokenDescription) from the beginning")
                                                       : String(localized: "Play from the beginning"))
                 }
+
+                // The film looked up again on the server, last: it's for the
+                // server's administrators, not for watching. It turns while the
+                // server works; a press meanwhile does nothing (disabled, the
+                // button would lose focus, and on the TV focus would go elsewhere).
+                if let refresh {
+                    Button {
+                        if !refreshing { askingRefresh = true }
+                    } label: {
+                        Image(systemName: "arrow.triangle.2.circlepath")
+                            .symbolEffect(.rotate, isActive: refreshing)
+                    }
+                    .buttonStyle(.action(active: refreshing))
+                    .focused($focus, equals: .refresh)
+                    .accessibilityLabel(refreshTitle)
+                    .confirmationDialog(String(localized: "Refresh metadata", comment: "Title-page button for a server's administrators: has the server look the film up again"),
+                                        isPresented: $askingRefresh, titleVisibility: .visible) {
+                        Button(String(localized: "Search for missing metadata", comment: "Refresh metadata choice: fill in only what's missing")) { refresh(false) }
+                        Button(String(localized: "Replace all metadata", comment: "Refresh metadata choice: overwrite the film's details with what the internet has")) { refresh(true) }
+                        Button(String(localized: "Cancel"), role: .cancel) {}
+                    } message: {
+                        Text("Searching fills in only what's missing. Replacing looks the film up again and overwrites its details, apart from any fields locked on the server.",
+                             comment: "Explains the two ways of refreshing a film's metadata")
+                    }
+                }
             }
             .scrollsSidewaysOnPhone()
 
@@ -1101,6 +1183,12 @@ private struct DetailActions: View {
         }
     }
 
+    /// What Refresh does, or that it's doing it.
+    private var refreshTitle: String {
+        refreshing ? String(localized: "Refreshing metadata…", comment: "The Refresh metadata button while the server works")
+                   : String(localized: "Refresh metadata", comment: "Title-page button for a server's administrators: has the server look the film up again")
+    }
+
     /// Words for the icon buttons under Play, which have none of their own.
     private func caption(for control: Control?) -> String? {
         let label = item.isSeries ? playTarget?.episodeLabel : nil
@@ -1122,6 +1210,8 @@ private struct DetailActions: View {
             return String(localized: "Shuffle all episodes")
         case .trailer:
             return Trailers.title
+        case .refresh:
+            return refreshTitle
         case .play, nil:
             return nil
         }

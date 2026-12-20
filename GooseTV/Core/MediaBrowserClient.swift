@@ -956,6 +956,32 @@ final class MediaBrowserClient: MediaServer {
         ])
     }
 
+    /// Has the server look one title up again, as Jellyfin's own Refresh
+    /// Metadata does: either filling in only what's missing, or `replacing`
+    /// what it has (bar fields locked on the server). Artwork it already has
+    /// stays; missing artwork is fetched either way.
+    func refreshItem(id: String, replacing: Bool) async throws {
+        try await postVoid("Items/\(id)/Refresh", query: [
+            "metadataRefreshMode": "FullRefresh",
+            "imageRefreshMode": "FullRefresh",
+            "replaceAllMetadata": replacing ? "true" : "false",
+            "replaceAllImages": "false",
+            "Recursive": "true",
+        ])
+    }
+
+    /// The server's tag for an item's saved state. It moves each time the
+    /// server saves the item, which a refresh does once it's done (even when
+    /// nothing came of it), so it tells when one asked for has finished: the
+    /// server does it in the background. Nil if unknown.
+    func etag(itemId: String) async -> String? {
+        guard let uid = userId,
+              let data = try? await request("Users/\(uid)/Items", query: ["Ids": itemId, "Fields": "Etag"]),
+              let json = try? JSONSerialization.jsonObject(with: data) as? [String: Any],
+              let first = (json["Items"] as? [[String: Any]])?.first else { return nil }
+        return first["Etag"] as? String
+    }
+
     /// The server's background jobs, for showing what a scan is up to.
     func serverTasks() async throws -> [ServerTask] {
         try await get("ScheduledTasks")
