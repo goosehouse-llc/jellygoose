@@ -404,7 +404,8 @@ struct MainTabView: View {
     @State private var launchedFilm: BaseItem?
     @State private var launchedSource: String?
     @State private var launchedQueue: [BaseItem] = []
-    private var libraries: [BaseItem] { app.libraries }
+    /// The libraries the menu lists: those not switched off in Settings, Home Screen.
+    private var libraries: [BaseItem] { app.menuLibraries }
     /// The rail of icons down the left; none on a narrow screen, where the
     /// tab bar along the bottom does its job.
     private var railWidth: CGFloat { narrow ? 0 : CGFloat(84).scaled }
@@ -854,7 +855,7 @@ struct MainTabView: View {
             // engine doesn't scroll for, so the list follows it here.
             .onChange(of: app.pins) { _, _ in follow(movingRow, in: proxy) }
             .onChange(of: app.menuSections) { _, _ in follow(movingRow, in: proxy) }
-            .onChange(of: app.libraries.map(\.id)) { _, _ in follow(movingRow, in: proxy) }
+            .onChange(of: app.menuLibraries.map(\.id)) { _, _ in follow(movingRow, in: proxy) }
             }
 
             if sidebarExpanded, movingRow != nil {

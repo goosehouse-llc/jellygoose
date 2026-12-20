@@ -18180,6 +18180,59 @@
         }
       }
     },
+    "Libraries in the menu" : {
+      "comment" : "Settings, Libraries: heading over a switch for each library, whether the menu lists it",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mediatheken im Menü"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bibliotecas en el menú"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bibliothèques dans le menu"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Librerie nel menu"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "メニューに表示するライブラリ"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bibliotheken in het menu"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bibliotecas no menu"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "在菜单中显示的资料库"
+          }
+        }
+      }
+    },
     "Low (480p)" : {
       "comment" : "Download quality",
       "extractionState" : "manual",
@@ -19151,6 +19204,59 @@
         }
       }
     },
+    "On the server" : {
+      "comment" : "Settings, Libraries: heading over the server's own libraries, which an administrator can add, remove and scan",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Auf dem Server"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "En el servidor"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sur le serveur"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sul server"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "サーバー上"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Op de server"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No servidor"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "服务器上"
+          }
+        }
+      }
+    },
     "One purchase covers Mac, iPhone, iPad and Apple TV on the same Apple Account." : {
       "comment" : "Unlock screen on a Mac: the unlock is shared by every device on the account",
       "extractionState" : "manual",
@@ -19201,6 +19307,59 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "一次购买，同一 Apple 账户下的 Mac、iPhone、iPad 和 Apple TV 均可使用。"
+          }
+        }
+      }
+    },
+    "Only an administrator can add, remove or scan the server's libraries. You're signed in as %@, which can't." : {
+      "comment" : "Settings, Libraries. The placeholder is the signed-in user's name",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nur Admins können die Mediatheken des Servers hinzufügen, entfernen oder scannen. Du bist als %@ angemeldet – das geht damit nicht."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Solo un administrador puede añadir, quitar o escanear las bibliotecas del servidor. Has iniciado sesión como %@, que no tiene permiso."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Seul un administrateur peut ajouter, supprimer ou analyser les bibliothèques du serveur. Vous êtes connecté en tant que %@, qui n’en a pas le droit."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Solo un amministratore può aggiungere, rimuovere o scansionare le librerie del server. Hai effettuato l'accesso come %@, che non può farlo."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "サーバーのライブラリを追加、削除、スキャンできるのは管理者だけです。%@としてサインインしていますが、このアカウントには権限がありません。"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Alleen een beheerder kan bibliotheken op de server toevoegen, verwijderen of scannen. Je bent ingelogd als %@, en dat account kan dat niet."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Somente um administrador pode adicionar, remover ou verificar as bibliotecas do servidor. Você entrou como %@, que não pode."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "只有管理员可以添加、移除或扫描服务器上的资料库。你以 %@ 身份登录，该账户没有此权限。"
           }
         }
       }
@@ -33852,59 +34011,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "一次购买，同一 Apple 账户下的 iPhone、iPad 和 Apple TV 均可使用。"
-          }
-        }
-      }
-    },
-    "Only an administrator can change libraries. You're signed in as %@, which can't." : {
-      "comment" : "The placeholder is the signed-in user's name",
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Nur Admins können Mediatheken ändern. Du bist als %@ angemeldet – das geht damit nicht."
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Solo un administrador puede cambiar las bibliotecas. Has iniciado sesión como %@, que no tiene permiso."
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Seul un administrateur peut modifier les bibliothèques. Vous êtes connecté en tant que %@, qui n’en a pas le droit."
-          }
-        },
-        "it" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Solo un amministratore può modificare le librerie. Hai effettuato l'accesso come %@, che non può farlo."
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "ライブラリを変更できるのは管理者だけです。%@としてサインインしていますが、このアカウントには権限がありません。"
-          }
-        },
-        "nl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Alleen een beheerder kan bibliotheken wijzigen. Je bent ingelogd als %@, en dat account kan dat niet."
-          }
-        },
-        "pt-BR" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Somente um administrador pode alterar bibliotecas. Você entrou como %@, que não pode."
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "只有管理员可以更改资料库。你以 %@ 身份登录，该账户没有此权限。"
           }
         }
       }
@@ -55108,6 +55214,112 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "服务器标记了录像中的广告时，会显示在时间轴上，按一下即可跳过每段广告。"
+          }
+        }
+      }
+    },
+    "Which libraries the menu lists on this Apple TV, for the account signed in. A library switched off stays on the server and in Search, and nothing changes on other devices." : {
+      "comment" : "Settings, Libraries, on the Apple TV: what the menu's library switches do",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Welche Mediatheken das Menü auf diesem Apple TV zeigt, für das angemeldete Konto. Eine ausgeschaltete Mediathek bleibt auf dem Server und in der Suche, und auf anderen Geräten ändert sich nichts."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Qué bibliotecas muestra el menú en este Apple TV, para la cuenta con la sesión iniciada. Una biblioteca desactivada sigue en el servidor y en Buscar, y no cambia nada en otros dispositivos."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Les bibliothèques que le menu affiche sur cette Apple TV, pour le compte connecté. Une bibliothèque désactivée reste sur le serveur et dans Rechercher, et rien ne change sur les autres appareils."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Quali librerie mostra il menu su questa Apple TV, per l'account con cui hai effettuato l'accesso. Una libreria disattivata resta sul server e in Cerca, e non cambia nulla sugli altri dispositivi."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "このApple TVのメニューに表示するライブラリを、サインイン中のアカウントごとに選びます。オフにしたライブラリもサーバーと検索には残り、ほかのデバイスには影響しません。"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Welke bibliotheken het menu op deze Apple TV toont, voor het ingelogde account. Een uitgezette bibliotheek blijft op de server en in Zoek, en op andere apparaten verandert er niets."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Quais bibliotecas o menu mostra nesta Apple TV, para a conta conectada. Uma biblioteca desativada continua no servidor e em Buscar, e nada muda em outros dispositivos."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "选择此 Apple TV 的菜单中为当前登录的账户显示哪些资料库。关闭的资料库仍保留在服务器上，也仍可在搜索中找到，其他设备不受影响。"
+          }
+        }
+      }
+    },
+    "Which libraries the menu lists on this device, for the account signed in. A library switched off stays on the server, in Search and on the Libraries screen, and nothing changes on other devices." : {
+      "comment" : "Settings, Libraries: what the menu's library switches do",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Welche Mediatheken das Menü auf diesem Gerät zeigt, für das angemeldete Konto. Eine ausgeschaltete Mediathek bleibt auf dem Server, in der Suche und auf dem Bildschirm „Mediatheken“, und auf anderen Geräten ändert sich nichts."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Qué bibliotecas muestra el menú en este dispositivo, para la cuenta con la sesión iniciada. Una biblioteca desactivada sigue en el servidor, en Buscar y en la pantalla Bibliotecas, y no cambia nada en otros dispositivos."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Les bibliothèques que le menu affiche sur cet appareil, pour le compte connecté. Une bibliothèque désactivée reste sur le serveur, dans Rechercher et sur l’écran Bibliothèques, et rien ne change sur les autres appareils."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Quali librerie mostra il menu su questo dispositivo, per l'account con cui hai effettuato l'accesso. Una libreria disattivata resta sul server, in Cerca e nella schermata Librerie, e non cambia nulla sugli altri dispositivi."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "このデバイスのメニューに表示するライブラリを、サインイン中のアカウントごとに選びます。オフにしたライブラリもサーバー、検索、「ライブラリ」画面には残り、ほかのデバイスには影響しません。"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Welke bibliotheken het menu op dit apparaat toont, voor het ingelogde account. Een uitgezette bibliotheek blijft op de server, in Zoek en op het scherm Bibliotheken, en op andere apparaten verandert er niets."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Quais bibliotecas o menu mostra neste dispositivo, para a conta conectada. Uma biblioteca desativada continua no servidor, em Buscar e na tela Bibliotecas, e nada muda em outros dispositivos."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "选择此设备的菜单中为当前登录的账户显示哪些资料库。关闭的资料库仍保留在服务器上，也仍可在搜索和“资料库”页面中找到，其他设备不受影响。"
           }
         }
       }

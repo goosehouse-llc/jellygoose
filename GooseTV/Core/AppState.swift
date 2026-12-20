@@ -71,6 +71,12 @@ final class AppState: ObservableObject {
     private var hiddenNextUpSet: Set<String> = []
     /// The menu's sections in the user's chosen order.
     @Published private(set) var menuSections = MenuSection.allCases
+    /// Libraries taken out of the menu (Settings, Libraries), by id: each
+    /// account's own, as the menu's order is, but kept on this device alone,
+    /// not sent with iCloud Sync: a screen's menu is its own. They're still
+    /// on the server, in Search, and on the Libraries screen where there is
+    /// one; and Home's rows of them have switches of their own.
+    @Published private(set) var menuHiddenLibraries: Set<String> = []
     /// The tabs along the foot of a phone's screen, in order, by `TabChoice`
     /// id: up to `mostTabs`, with Menu always after them. Each viewer's own,
     /// as the menu is.
@@ -522,7 +528,15 @@ final class AppState: ObservableObject {
         case .watchlist: hasWatchlist
         case .liveTV: hasLiveTV && showsLiveTV
         case .collections: hasCollections
-        case .home, .libraries, .search: true
+        // The TV's menu lists the libraries themselves, with no Libraries
+        // row to open them from: with every one of them switched off, there's
+        // nothing of the section.
+        #if os(tvOS)
+        case .libraries: !menuLibraries.isEmpty
+        #else
+        case .libraries: true
+        #endif
+        case .home, .search: true
         }
     }
 
@@ -1137,6 +1151,18 @@ final class AppState: ObservableObject {
         // Sections added in a later version join the end rather than going missing.
         menuSections = saved + MenuSection.allCases.filter { !saved.contains($0) }
         tabBar = userId.flatMap { defaults.stringArray(forKey: "goosetv.tabBar.\($0)") } ?? Self.defaultTabs
+        menuHiddenLibraries = Set(userId.flatMap { defaults.stringArray(forKey: "goosetv.menuHidden.\($0)") } ?? [])
+    }
+
+    /// The libraries the menu lists, in their order.
+    var menuLibraries: [BaseItem] { libraries.filter { !menuHiddenLibraries.contains($0.id) } }
+
+    func setInMenu(_ libraryId: String, shown: Bool) {
+        guard let key = menuKey("menuHidden"), shown == menuHiddenLibraries.contains(libraryId) else { return }
+        if shown { menuHiddenLibraries.remove(libraryId) } else { menuHiddenLibraries.insert(libraryId) }
+        // Sorted, so the same choice reads the same to iCloud (`SettingsSync`)
+        // whatever order the set gives.
+        defaults.set(menuHiddenLibraries.sorted(), forKey: key)
     }
 
     // MARK: The tab bar (a phone's)
@@ -1232,10 +1258,16 @@ final class AppState: ObservableObject {
         return true
     }
 
+    /// Shifts a library past its next neighbour in the menu; false when it's
+    /// already at that end. Those taken out of the menu are stepped over, as
+    /// hidden sections are, keeping their places among the rest.
     @discardableResult
     func moveLibrary(_ id: String, by offset: Int) -> Bool {
-        guard Self.shift(&libraries, at: libraries.firstIndex { $0.id == id }, by: offset),
+        guard let from = libraries.firstIndex(where: { $0.id == id }), offset != 0,
+              let to = stride(from: from + offset, to: offset < 0 ? -1 : libraries.count, by: offset < 0 ? -1 : 1)
+                .first(where: { !menuHiddenLibraries.contains(libraries[$0].id) }),
               let key = menuKey("libraryOrder") else { return false }
+        libraries.move(fromOffsets: [from], toOffset: to > from ? to + 1 : to)
         defaults.set(libraries.map(\.id), forKey: key)
         return true
     }
