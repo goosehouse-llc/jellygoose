@@ -42,12 +42,12 @@ struct SettingsView: View {
         .task { await app.loadPreferences() }
         #if DEBUG
         .task {
-            // GOOSETV_SETTINGS=plugins, plugin:<id> or home opens that page, to see it.
+            // GOOSETV_SETTINGS=plugins, plugin:<id> or libraries opens that page, to see it.
             guard let page = ProcessInfo.processInfo.environment["GOOSETV_SETTINGS"], path.isEmpty else { return }
             try? await Task.sleep(for: .milliseconds(400))
             if page == "plugins" || page.hasPrefix("plugin:") { path.append(SettingsRoute.plugins) }
             if page == "dashboard" { path.append(SettingsRoute.dashboard) }
-            if page == "home" { path.append(SettingsRoute.home) }
+            if page == "libraries" { path.append(SettingsRoute.libraries) }
             if page.hasPrefix("plugin:") { path.append(SettingsRoute.plugin(String(page.dropFirst("plugin:".count)))) }
         }
         #endif
@@ -114,7 +114,7 @@ struct SettingsView: View {
                     }
                     SettingsRow(icon: "house.fill", accent: Theme.palette[0],
                                 title: String(localized: "Home Screen", comment: "Settings page: which rows Home shows, and their order"),
-                                subtitle: String(localized: "Rows and the menu", comment: "Settings tile subtitle: the Home Screen page arranges Home's rows and picks the libraries the menu lists")) {
+                                subtitle: String(localized: "Rows and their order", comment: "Settings tile subtitle: the Home Screen page arranges Home's rows")) {
                         path.append(SettingsRoute.home)
                     }
                     // Only where there's a tab bar: a phone, or an iPad app

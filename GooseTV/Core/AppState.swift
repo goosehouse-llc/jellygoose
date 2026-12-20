@@ -71,10 +71,11 @@ final class AppState: ObservableObject {
     private var hiddenNextUpSet: Set<String> = []
     /// The menu's sections in the user's chosen order.
     @Published private(set) var menuSections = MenuSection.allCases
-    /// Libraries taken out of the menu (Settings, Home Screen), by id: each
-    /// account's own, as the menu's order is. They're still on the server,
-    /// in Search, and on the Libraries page where there is one; and Home's
-    /// rows of them have switches of their own.
+    /// Libraries taken out of the menu (Settings, Libraries), by id: each
+    /// account's own, as the menu's order is, but kept on this device alone,
+    /// not sent with iCloud Sync: a screen's menu is its own. They're still
+    /// on the server, in Search, and on the Libraries screen where there is
+    /// one; and Home's rows of them have switches of their own.
     @Published private(set) var menuHiddenLibraries: Set<String> = []
     /// The tabs along the foot of a phone's screen, in order, by `TabChoice`
     /// id: up to `mostTabs`, with Menu always after them. Each viewer's own,
