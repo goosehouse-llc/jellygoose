@@ -374,6 +374,8 @@ protocol MediaServer: AnyObject {
     func removeFolder(_ path: String, fromLibrary name: String) async throws
     func scanLibraries() async throws
     func refreshMetadata(itemId: String, replacingExisting: Bool) async throws
+    func refreshItem(id: String, replacing: Bool) async throws
+    func etag(itemId: String) async -> String?
     func serverTasks() async throws -> [ServerTask]
     func serverFolders(at path: String?) async throws -> [FileSystemEntry]
 
