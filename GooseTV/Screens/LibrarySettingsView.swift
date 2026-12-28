@@ -1,7 +1,9 @@
 import SwiftUI
 
-/// Settings → Libraries: what the server is serving, and the jobs that keep it current.
-/// Everything here needs an administrator account, so it says so when it can't act.
+/// Settings → Libraries: which of them the menu lists, for any account; then
+/// what the server is serving, and the jobs that keep it current, which need
+/// an administrator account (it says so to any other, and asks nothing of the
+/// server for them).
 struct LibrarySettingsView: View {
     @EnvironmentObject var app: AppState
     @Binding var path: NavigationPath
@@ -15,43 +17,21 @@ struct LibrarySettingsView: View {
 
     var body: some View {
         SettingsPage(title: String(localized: "Libraries"), accent: Theme.palette[2]) {
-            if !app.isAdmin {
-                SettingsNote(String(localized: "Only an administrator can change libraries. You're signed in as \(app.userName ?? String(localized: "this user")), which can't.",
-                                    comment: "The placeholder is the signed-in user's name"), tint: Theme.palette[1].0)
-            }
+            if !app.libraries.isEmpty { MenuLibrarySwitches() }
 
-            HStack(spacing: 14) {
-                Button("Scan for changes") { scan() }
-                    .buttonStyle(.chip(active: false))
-                Button("Add library") { addingLibrary = true }
-                    .buttonStyle(.chip(active: false))
-            }
-            .disabled(!app.isAdmin)
-            .tvFocusSection()
-
-            if let running = activity.running {
-                ActivityStrip(task: running)
-            }
-            if let note {
-                SettingsNote(note, tint: Theme.primary.1)
-            }
-
-            SettingsColumn {
-                if !loaded {
-                    ProgressView().frame(maxWidth: .infinity, minHeight: 120).focusable()
-                } else if libraries.isEmpty {
-                    SettingsNote(String(localized: "No libraries yet."), tint: Theme.textSecondary)
-                }
-                ForEach(libraries) { library in
-                    SettingsRow(icon: library.kind.icon, accent: Theme.palette[2], title: library.name,
-                                subtitle: subtitle(for: library)) {
-                        path.append(SettingsRoute.library(library))
-                    }
-                    .disabled(!app.isAdmin)
-                }
+            Text("On the server", comment: "Settings, Libraries: heading over the server's own libraries, which an administrator can add, remove and scan")
+                .font(.app(21, .semibold))
+                .padding(.top, 16)
+            if app.isAdmin {
+                serverLibraries
+            } else {
+                SettingsNote(String(localized: "Only an administrator can add, remove or scan the server's libraries. You're signed in as \(app.userName ?? String(localized: "this user")), which can't.",
+                                    comment: "Settings, Libraries. The placeholder is the signed-in user's name"), tint: Theme.palette[1].0)
             }
         }
-        .task {
+        // Again once the account is known to run the server, if it wasn't yet.
+        .task(id: app.isAdmin) {
+            guard app.isAdmin else { return }
             await load()
             // Until the page goes, when the task is cancelled with it.
             await activity.watch(app.client)
@@ -63,6 +43,39 @@ struct LibrarySettingsView: View {
                 await add(name: name, kind: kind, folders: folders)
             }
             .presentationBackground(.clear)
+        }
+    }
+
+    /// The server's libraries, their jobs, and adding one: for administrators.
+    @ViewBuilder
+    private var serverLibraries: some View {
+        HStack(spacing: 14) {
+            Button("Scan for changes") { scan() }
+                .buttonStyle(.chip(active: false))
+            Button("Add library") { addingLibrary = true }
+                .buttonStyle(.chip(active: false))
+        }
+        .tvFocusSection()
+
+        if let running = activity.running {
+            ActivityStrip(task: running)
+        }
+        if let note {
+            SettingsNote(note, tint: Theme.primary.1)
+        }
+
+        SettingsColumn {
+            if !loaded {
+                ProgressView().frame(maxWidth: .infinity, minHeight: 120).focusable()
+            } else if libraries.isEmpty {
+                SettingsNote(String(localized: "No libraries yet."), tint: Theme.textSecondary)
+            }
+            ForEach(libraries) { library in
+                SettingsRow(icon: library.kind.icon, accent: Theme.palette[2], title: library.name,
+                            subtitle: subtitle(for: library)) {
+                    path.append(SettingsRoute.library(library))
+                }
+            }
         }
     }
 
