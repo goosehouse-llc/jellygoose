@@ -106,7 +106,7 @@ func drawScreenAndBeam(_ ctx: CGContext, wordsCenterX: CGFloat = 280, wordsSize:
 /// The hat the goose wears for the season, if any. `.santa` for December, `.newYear` for the
 /// turn of the year, `.none` the rest of the time.
 enum HolidayHat { case none, santa, newYear }
-let holidayHat = HolidayHat.newYear
+let holidayHat = HolidayHat.none
 
 /// Goose head and neck (the "Shorter" position), outer edge lit by the screen. `compactHat`
 /// is for the square icon, cut close to the goose: the Santa hat tips less and its point is shorter.
