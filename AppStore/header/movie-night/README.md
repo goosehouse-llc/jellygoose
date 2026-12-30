@@ -33,3 +33,11 @@ Santa hat on the goose (`header-play-santa.html`). Same pipeline: snap at
 2400 CSS px wide (2x), `sips -z 1646 3840`, then written again without the
 alpha channel. The everyday header stays `header-play-3840x1646.png`; put it
 back after the holidays.
+
+## New Year header (December 2026)
+
+`header-play-new-year-3840x1646.png` is `header-play-3840x1646.png` with a
+gold party hat on the goose and "Happy 2027!" above the screen
+(`header-play-new-year.html`), the same hat and words `Tools/render-icon.swift`
+draws in the app. The screen is 88% as big here, to leave room above it. Made the same way as the holiday
+header. After New Year, the everyday `header-play-3840x1646.png` goes back.
