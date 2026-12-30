@@ -11,12 +11,15 @@
   78-110 across and 32-68 down it), the screen made larger; the whole is 560 x 240 units.
   (header.html beside it has the Apple TV's Home on the screen instead.)
   This copy is header-play.html for New Year: the goose wears a gold party hat striped in the app's violet,
-  tipped back, a gold burst on its point and two glints beside it, lit from the screen like the goose itself
-  (Tools/render-icon.swift's newYearHat draws the same for the app). Everything else is unchanged.
+  tipped back, a gold burst on its point and two glints beside it, lit from the screen like the goose itself,
+  and "Happy 2027!" above it (Tools/render-icon.swift's newYearHat draws the same for the app). Everything else is unchanged.
 -->
 <style>
   html, body { margin: 0; padding: 0; background: #0d0d14; }
   svg { display: block; }
+  /* The wordmark's two weights, from the app's own fonts. */
+  @font-face { font-family: "Figtree"; font-weight: 600; src: url("../../../GooseTV/Resources/Fonts/Figtree-SemiBold.ttf"); }
+  @font-face { font-family: "Figtree"; font-weight: 900; src: url("../../../GooseTV/Resources/Fonts/Figtree-Black.ttf"); }
 </style>
 </head>
 <body>
@@ -51,6 +54,9 @@
     </linearGradient>
     <linearGradient id="hatRim" gradientUnits="userSpaceOnUse" x1="138" y1="58" x2="96" y2="104">
       <stop offset="0" stop-color="#c9b0ff"/><stop offset=".6" stop-color="#5b8bff" stop-opacity=".5"/><stop offset="1" stop-color="#5b8bff" stop-opacity="0"/>
+    </linearGradient>
+    <linearGradient id="wordGold" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0" stop-color="#e3a92f"/><stop offset=".5" stop-color="#ffe7a0"/><stop offset="1" stop-color="#ffffff"/>
     </linearGradient>
     <clipPath id="hatCone"><path d="M100 106 L 117 59 L 132 106 Q 116 112, 100 106 Z"/></clipPath>
     <filter id="halo" x="-40%" y="-40%" width="180%" height="180%"><feGaussianBlur stdDeviation="28"/></filter>
@@ -98,6 +104,8 @@
         <path d="M147 70 L 148.56 74.44 L 153 76 L 148.56 77.56 L 147 82 L 145.44 77.56 L 141 76 L 145.44 74.44 Z"/>
         <path d="M136 46 L 137.04 48.96 L 140 50 L 137.04 51.04 L 136 54 L 134.96 51.04 L 132 50 L 134.96 48.96 Z" fill-opacity=".8"/>
       </g>
+      <!-- Above it all, "Happy 2027!" in the wordmark's two weights, gold growing white toward the screen. -->
+      <text x="112" y="38" text-anchor="middle" font-family="Figtree" font-size="20" letter-spacing="-0.5" fill="url(#wordGold)"><tspan font-weight="600">Happy </tspan><tspan font-weight="900">2027!</tspan></text>
     </g>
     <g fill="#1c1636">
       <rect x="30" y="196" width="190" height="44" rx="14"/>

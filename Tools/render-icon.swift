@@ -143,7 +143,7 @@ func drawHolidayHat(_ ctx: CGContext, rimOnly: Bool, compact: Bool) {
     switch holidayHat {
     case .none: break
     case .santa: santaHat(ctx, rimOnly: rimOnly, compact: compact)
-    case .newYear: newYearHat(ctx, rimOnly: rimOnly)
+    case .newYear: newYearHat(ctx, rimOnly: rimOnly, compact: compact)
     }
 }
 
@@ -189,10 +189,11 @@ func santaHat(_ ctx: CGContext, rimOnly: Bool, compact: Bool = false) {
 
 /// For New Year: a party hat on the goose, in the goose's own units: gold, striped in the
 /// app's violet, tipped back, a gold burst on its point and two glints beside it. Lit from the
-/// screen on the right like the goose, its rim light fading away from the screen. Small
-/// enough for the square icon as it is.
+/// screen on the right like the goose, its rim light fading away from the screen, and
+/// "Happy 2027!" above it. The hat fits the square icon as it is; there (`compact`) the words
+/// are smaller and sit further right, clear of the icon's left edge.
 /// (The App Store's AppStore/header/movie-night/header-play-new-year.html draws the same.)
-func newYearHat(_ ctx: CGContext, rimOnly: Bool) {
+func newYearHat(_ ctx: CGContext, rimOnly: Bool, compact: Bool = false) {
     ctx.saveGState()
     ctx.translateBy(x: 116, y: 120); ctx.rotate(by: -12 * .pi / 180); ctx.translateBy(x: -116, y: -120)
     let cone = CGMutablePath()
@@ -251,6 +252,32 @@ func newYearHat(_ ctx: CGContext, rimOnly: Bool) {
     }
     ctx.addPath(glint(CGPoint(x: 147, y: 76), 6)); ctx.setFillColor(rgb(0xFFF1C2)); ctx.fillPath()
     ctx.addPath(glint(CGPoint(x: 136, y: 50), 4)); ctx.setFillColor(rgb(0xFFF1C2, 0.8)); ctx.fillPath()
+    newYearWords(ctx, centerX: compact ? 139 : 112, baseline: 38, size: compact ? 18 : 20)
+}
+
+/// "Happy 2027!" in the wordmark's two weights, centred on `centerX` with its baseline at
+/// `baseline` (the goose's units), gold growing white toward the screen like the hat.
+func newYearWords(_ ctx: CGContext, centerX: CGFloat, baseline: CGFloat, size: CGFloat) {
+    let words = NSMutableAttributedString()
+    for (text, font) in [("Happy ", "Figtree-SemiBold"), ("2027!", "Figtree-Black")] {
+        words.append(NSAttributedString(string: text, attributes: [
+            NSAttributedString.Key(kCTFontAttributeName as String): CTFontCreateWithName(font as CFString, size, nil),
+            NSAttributedString.Key(kCTForegroundColorAttributeName as String): rgb(0xFFFFFF),
+            NSAttributedString.Key(kCTKernAttributeName as String): -size * 0.025,
+        ]))
+    }
+    let line = CTLineCreateWithAttributedString(words)
+    let width = CGFloat(CTLineGetTypographicBounds(line, nil, nil, nil))
+    ctx.saveGState()
+    ctx.translateBy(x: centerX - width / 2, y: baseline); ctx.scaleBy(x: 1, y: -1)   // CoreText draws y-up
+    ctx.textPosition = .zero
+    ctx.beginTransparencyLayer(auxiliaryInfo: nil)
+    CTLineDraw(line, ctx)
+    ctx.setBlendMode(.sourceIn)
+    ctx.drawLinearGradient(gradient([(0, rgb(0xE3A92F)), (0.5, rgb(0xFFE7A0)), (1, rgb(0xFFFFFF))]),
+                           start: .zero, end: CGPoint(x: width, y: 0), options: [])
+    ctx.endTransparencyLayer()
+    ctx.restoreGState()
 }
 
 func drawCouch(_ ctx: CGContext) {
