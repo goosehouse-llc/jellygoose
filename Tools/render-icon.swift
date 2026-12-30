@@ -84,7 +84,9 @@ func drawScreenHalo(_ ctx: CGContext, pxPerUnit s: CGFloat, transform: CGAffineT
     ctx.restoreGState()
 }
 
-func drawScreenAndBeam(_ ctx: CGContext) {
+/// The screen, its play triangle and its beam. At New Year, "Happy 2027!" hangs above the screen,
+/// centred on `wordsCenterX` (the square icon, cut off at x 320, centres it further left and smaller).
+func drawScreenAndBeam(_ ctx: CGContext, wordsCenterX: CGFloat = 280, wordsSize: CGFloat = 19) {
     let screen = roundRect(190, 34, 180, 100, 12)
     ctx.saveGState(); ctx.addPath(screen); ctx.clip()
     ctx.drawLinearGradient(violet, start: CGPoint(x: 190, y: 34), end: CGPoint(x: 370, y: 134), options: [])
@@ -98,6 +100,7 @@ func drawScreenAndBeam(_ ctx: CGContext) {
     ctx.drawLinearGradient(gradient([(0, rgb(0x9FC4FF, 0.28)), (1, rgb(0x9FC4FF, 0))]),
                            start: CGPoint(x: 0, y: 134), end: CGPoint(x: 0, y: 240), options: [])
     ctx.restoreGState()
+    if holidayHat == .newYear { newYearWords(ctx, centerX: wordsCenterX, baseline: 25.5, size: wordsSize) }
 }
 
 /// The hat the goose wears for the season, if any. `.santa` for December, `.newYear` for the
@@ -143,7 +146,7 @@ func drawHolidayHat(_ ctx: CGContext, rimOnly: Bool, compact: Bool) {
     switch holidayHat {
     case .none: break
     case .santa: santaHat(ctx, rimOnly: rimOnly, compact: compact)
-    case .newYear: newYearHat(ctx, rimOnly: rimOnly, compact: compact)
+    case .newYear: newYearHat(ctx, rimOnly: rimOnly)
     }
 }
 
@@ -189,11 +192,10 @@ func santaHat(_ ctx: CGContext, rimOnly: Bool, compact: Bool = false) {
 
 /// For New Year: a party hat on the goose, in the goose's own units: gold, striped in the
 /// app's violet, tipped back, a gold burst on its point and two glints beside it. Lit from the
-/// screen on the right like the goose, its rim light fading away from the screen, and
-/// "Happy 2027!" above it. The hat fits the square icon as it is; there (`compact`) the words
-/// are smaller and sit further right, clear of the icon's left edge.
+/// screen on the right like the goose, its rim light fading away from the screen. Small
+/// enough for the square icon as it is. ("Happy 2027!" goes above the screen: drawScreenAndBeam.)
 /// (The App Store's AppStore/header/movie-night/header-play-new-year.html draws the same.)
-func newYearHat(_ ctx: CGContext, rimOnly: Bool, compact: Bool = false) {
+func newYearHat(_ ctx: CGContext, rimOnly: Bool) {
     ctx.saveGState()
     ctx.translateBy(x: 116, y: 120); ctx.rotate(by: -12 * .pi / 180); ctx.translateBy(x: -116, y: -120)
     let cone = CGMutablePath()
@@ -252,11 +254,10 @@ func newYearHat(_ ctx: CGContext, rimOnly: Bool, compact: Bool = false) {
     }
     ctx.addPath(glint(CGPoint(x: 147, y: 76), 6)); ctx.setFillColor(rgb(0xFFF1C2)); ctx.fillPath()
     ctx.addPath(glint(CGPoint(x: 136, y: 50), 4)); ctx.setFillColor(rgb(0xFFF1C2, 0.8)); ctx.fillPath()
-    newYearWords(ctx, centerX: compact ? 139 : 112, baseline: 38, size: compact ? 18 : 20)
 }
 
 /// "Happy 2027!" in the wordmark's two weights, centred on `centerX` with its baseline at
-/// `baseline` (the goose's units), gold growing white toward the screen like the hat.
+/// `baseline`, gold growing white from left to right like the hat.
 func newYearWords(_ ctx: CGContext, centerX: CGFloat, baseline: CGFloat, size: CGFloat) {
     let words = NSMutableAttributedString()
     for (text, font) in [("Happy ", "Figtree-SemiBold"), ("2027!", "Figtree-Black")] {
@@ -844,7 +845,7 @@ if args.count > 3 {
     ctx.translateBy(x: -left, y: 0)
     drawRoom(ctx, width: 400)
     drawScreenHalo(ctx, pxPerUnit: s, transform: CGAffineTransform(translationX: -left, y: 0))
-    drawScreenAndBeam(ctx); drawGoose(ctx, compactHat: true); drawCouch(ctx)
+    drawScreenAndBeam(ctx, wordsCenterX: 240, wordsSize: 16); drawGoose(ctx, compactHat: true); drawCouch(ctx)
     // Opaque, as an iOS icon must be.
     let icon = CGContext(data: nil, width: 1024, height: 1024, bitsPerComponent: 8, bytesPerRow: 0, space: space,
                          bitmapInfo: CGImageAlphaInfo.noneSkipLast.rawValue)!

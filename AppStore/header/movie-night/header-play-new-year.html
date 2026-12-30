@@ -12,7 +12,7 @@
   (header.html beside it has the Apple TV's Home on the screen instead.)
   This copy is header-play.html for New Year: the goose wears a gold party hat striped in the app's violet,
   tipped back, a gold burst on its point and two glints beside it, lit from the screen like the goose itself,
-  and "Happy 2027!" above it (Tools/render-icon.swift's newYearHat draws the same for the app). Everything else is unchanged.
+  and "Happy 2027!" above the screen, made 88% as big to leave room for it (Tools/render-icon.swift's newYearHat draws the same for the app). Everything else is unchanged.
 -->
 <style>
   html, body { margin: 0; padding: 0; background: #0d0d14; }
@@ -66,16 +66,25 @@
   <rect width="560" height="240" fill="url(#glowViolet)"/>
   <rect width="560" height="240" fill="url(#glowBlue)"/>
 
+  <!-- For New Year the screen is a little smaller (88%, from the middle of its foot), to leave room
+       above it for the words. -->
+  <g transform="translate(377 179.1) scale(.88) translate(-377 -179.1)">
   <!-- The screen's glow on the wall, as the icon's: its violet, blurred. -->
   <rect x="216" y="3" width="322" height="189" rx="26" fill="url(#violet)" filter="url(#halo)" opacity=".9"/>
+  </g>
 
   <!-- The light falling from the screen across the couch to the floor. -->
-  <polygon points="248,179.1 506,179.1 330,240 40,240" fill="url(#beam)"/>
+  <polygon points="263.5,179.1 490.5,179.1 330,240 40,240" fill="url(#beam)"/>
 
   <!-- The screen: violet to blue, a white veil over it, and the play triangle. -->
+  <g transform="translate(377 179.1) scale(.88) translate(-377 -179.1)">
   <rect x="232" y="16" width="290" height="163.1" rx="19" fill="url(#violet)"/>
   <rect x="232" y="16" width="290" height="163.1" rx="19" fill="#ffffff" fill-opacity=".12"/>
   <polygon points="357.7,68.2 409.2,97.55 357.7,126.9" fill="#ffffff" fill-opacity=".92"/>
+  </g>
+
+  <!-- Above the screen, "Happy 2027!" in the wordmark's two weights, gold growing white. -->
+  <text x="377" y="27" text-anchor="middle" font-family="Figtree" font-size="20" letter-spacing="-0.5" fill="url(#wordGold)"><tspan font-weight="600">Happy </tspan><tspan font-weight="900">2027!</tspan></text>
 
   <!-- The goose and the couch: the icon's, a little smaller, on the left of the room. -->
   <g transform="translate(30 240) scale(.9) translate(-20 -240)">
@@ -104,8 +113,6 @@
         <path d="M147 70 L 148.56 74.44 L 153 76 L 148.56 77.56 L 147 82 L 145.44 77.56 L 141 76 L 145.44 74.44 Z"/>
         <path d="M136 46 L 137.04 48.96 L 140 50 L 137.04 51.04 L 136 54 L 134.96 51.04 L 132 50 L 134.96 48.96 Z" fill-opacity=".8"/>
       </g>
-      <!-- Above it all, "Happy 2027!" in the wordmark's two weights, gold growing white toward the screen. -->
-      <text x="112" y="38" text-anchor="middle" font-family="Figtree" font-size="20" letter-spacing="-0.5" fill="url(#wordGold)"><tspan font-weight="600">Happy </tspan><tspan font-weight="900">2027!</tspan></text>
     </g>
     <g fill="#1c1636">
       <rect x="30" y="196" width="190" height="44" rx="14"/>
