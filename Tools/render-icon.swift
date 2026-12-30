@@ -100,8 +100,13 @@ func drawScreenAndBeam(_ ctx: CGContext) {
     ctx.restoreGState()
 }
 
+/// The hat the goose wears for the season, if any. `.santa` for December, `.newYear` for the
+/// turn of the year, `.none` the rest of the time.
+enum HolidayHat { case none, santa, newYear }
+let holidayHat = HolidayHat.newYear
+
 /// Goose head and neck (the "Shorter" position), outer edge lit by the screen. `compactHat`
-/// is for the square icon, cut close to the goose: the hat tips less and its point is shorter.
+/// is for the square icon, cut close to the goose: the Santa hat tips less and its point is shorter.
 func drawGoose(_ ctx: CGContext, compactHat: Bool = false) {
     ctx.saveGState()
     ctx.translateBy(x: 18, y: 8); ctx.scaleBy(x: 0.82, y: 0.82)
@@ -125,13 +130,21 @@ func drawGoose(_ ctx: CGContext, compactHat: Bool = false) {
         ctx.drawLinearGradient(rim, start: CGPoint(x: box.maxX, y: box.minY), end: CGPoint(x: box.minX, y: box.maxY), options: [])
         ctx.restoreGState()
     }
-    // The hat's lit edge goes under the goose too, so the band's lower edge sits on the head.
-    santaHat(ctx, rimOnly: true, compact: compactHat)
+    // The hat's lit edge goes under the goose too, so the hat's lower edge sits on the head.
+    drawHolidayHat(ctx, rimOnly: true, compact: compactHat)
     // Fill pass on top hides the inner half of every stroke, leaving only the outer edge lit.
     ctx.setFillColor(rgb(0x15102A))
     for shape in shapes { ctx.addPath(shape); ctx.fillPath() }
-    santaHat(ctx, rimOnly: false, compact: compactHat)
+    drawHolidayHat(ctx, rimOnly: false, compact: compactHat)
     ctx.restoreGState()
+}
+
+func drawHolidayHat(_ ctx: CGContext, rimOnly: Bool, compact: Bool) {
+    switch holidayHat {
+    case .none: break
+    case .santa: santaHat(ctx, rimOnly: rimOnly, compact: compact)
+    case .newYear: newYearHat(ctx, rimOnly: rimOnly)
+    }
 }
 
 /// For the holidays: a Santa hat on the goose, in the goose's own units, tipped back off
@@ -172,6 +185,72 @@ func santaHat(_ ctx: CGContext, rimOnly: Bool, compact: Bool = false) {
         }
     }
     ctx.restoreGState()
+}
+
+/// For New Year: a party hat on the goose, in the goose's own units: gold, striped in the
+/// app's violet, tipped back, a gold burst on its point and two glints beside it. Lit from the
+/// screen on the right like the goose, its rim light fading away from the screen. Small
+/// enough for the square icon as it is.
+/// (The App Store's AppStore/header/movie-night/header-play-new-year.html draws the same.)
+func newYearHat(_ ctx: CGContext, rimOnly: Bool) {
+    ctx.saveGState()
+    ctx.translateBy(x: 116, y: 120); ctx.rotate(by: -12 * .pi / 180); ctx.translateBy(x: -116, y: -120)
+    let cone = CGMutablePath()
+    cone.move(to: CGPoint(x: 100, y: 106))
+    cone.addLine(to: CGPoint(x: 117, y: 59)); cone.addLine(to: CGPoint(x: 132, y: 106))
+    cone.addQuadCurve(to: CGPoint(x: 100, y: 106), control: CGPoint(x: 116, y: 112))
+    cone.closeSubpath()
+    func shade(_ shape: CGPath, _ fill: CGGradient) {
+        let box = shape.boundingBoxOfPath
+        ctx.saveGState()
+        ctx.addPath(shape); ctx.clip()
+        ctx.drawLinearGradient(fill, start: CGPoint(x: box.maxX, y: box.minY), end: CGPoint(x: box.minX, y: box.maxY), options: [])
+        ctx.restoreGState()
+    }
+    if rimOnly {
+        let rim = gradient([(0, rgb(0xC9B0FF)), (0.6, rgb(0x5B8BFF, 0.5)), (1, rgb(0x5B8BFF, 0))])
+        ctx.saveGState()
+        ctx.addPath(cone); ctx.setLineWidth(6); ctx.setLineJoin(.round)
+        ctx.replacePathWithStrokedPath(); ctx.clip()
+        ctx.drawLinearGradient(rim, start: CGPoint(x: 138, y: 58), end: CGPoint(x: 96, y: 104), options: [])
+        ctx.restoreGState()
+        ctx.restoreGState()
+        return
+    }
+    shade(cone, gradient([(0, rgb(0xFFE7A0)), (0.45, rgb(0xE3A92F)), (1, rgb(0x6E4810))]))
+    // Three stripes across the cone, rising to the right.
+    ctx.saveGState()
+    ctx.addPath(cone); ctx.clip()
+    let stripe = gradient([(0, rgb(0xA77BFF)), (1, rgb(0x1D8FE0))])
+    for y: CGFloat in [66, 81, 96] {
+        let band = CGMutablePath()
+        band.addLines(between: [CGPoint(x: 77, y: y + 22), CGPoint(x: 157, y: y - 22),
+                                CGPoint(x: 157, y: y - 16), CGPoint(x: 77, y: y + 28)])
+        band.closeSubpath()
+        shade(band, stripe)
+    }
+    ctx.restoreGState()
+    // The burst on the point: a nine-pointed star.
+    let burst = CGMutablePath()
+    for i in 0..<18 {
+        let r: CGFloat = i % 2 == 0 ? 10 : 4
+        let a = (-90 + CGFloat(i) * 20) * .pi / 180
+        let p = CGPoint(x: 117 + r * cos(a), y: 58 + r * sin(a))
+        if i == 0 { burst.move(to: p) } else { burst.addLine(to: p) }
+    }
+    burst.closeSubpath()
+    shade(burst, gradient([(0, rgb(0xFFFFFF)), (0.5, rgb(0xFFE7A0)), (1, rgb(0xD89A24))]))
+    ctx.restoreGState()
+    // Two glints in the air beside it, not tipped with the hat.
+    func glint(_ c: CGPoint, _ r: CGFloat) -> CGPath {
+        let k = 0.26 * r, p = CGMutablePath()
+        p.addLines(between: [CGPoint(x: c.x, y: c.y - r), CGPoint(x: c.x + k, y: c.y - k), CGPoint(x: c.x + r, y: c.y),
+                             CGPoint(x: c.x + k, y: c.y + k), CGPoint(x: c.x, y: c.y + r), CGPoint(x: c.x - k, y: c.y + k),
+                             CGPoint(x: c.x - r, y: c.y), CGPoint(x: c.x - k, y: c.y - k)])
+        p.closeSubpath(); return p
+    }
+    ctx.addPath(glint(CGPoint(x: 147, y: 76), 6)); ctx.setFillColor(rgb(0xFFF1C2)); ctx.fillPath()
+    ctx.addPath(glint(CGPoint(x: 136, y: 50), 4)); ctx.setFillColor(rgb(0xFFF1C2, 0.8)); ctx.fillPath()
 }
 
 func drawCouch(_ ctx: CGContext) {
